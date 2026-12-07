@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft Forcing · Autoregressive Video Generation</title>
+  <meta name="description" content="Target-guided speculative drafting and a learned verifier for autoregressive video generation. Explore the paper, demos, code, and checkpoints.">
+  <meta name="theme-color" content="#f8f8f0">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Draft Forcing">
+  <meta property="og:description" content="Target-guided speculative drafting and learned verification for autoregressive video generation.">
+  <meta property="og:url" content="https://sjtu-deng-lab.github.io/Draft-Forcing/">
+  <meta property="og:image" content="https://sjtu-deng-lab.github.io/Draft-Forcing/assets/draft-forcing-overview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://sjtu-deng-lab.github.io/Draft-Forcing/">
+  <link rel="icon" href="assets/draft-forcing-logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Draft Forcing home"><img src="assets/draft-forcing-logo.svg" alt="Draft Forcing"></a>
+      <nav aria-label="Project sections">
+        <a href="#demos">Demos</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+        <a href="#run">Get started</a>
+        <a href="#citation">Cite</a>
+      </nav>
+      <a class="header-paper external" href="https://arxiv.org/abs/2611.30328">Read the paper</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="project-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Deng Lab · Shanghai Jiao Tong University</p>
+            <h1 id="project-title">Draft <em>Forcing</em></h1>
+            <p class="paper-title">Target-guided Speculative Drafting and Learned Verifier for Autoregressive Video Generation</p>
+            <p class="hero-description">A lightweight 1.3B model drafts the next video chunk from cached target features. A learned verifier decides which chunks to keep and when to call the target.</p>
+            <div class="actions">
+              <a class="button primary external" href="https://arxiv.org/abs/2611.30328">arXiv</a>
+              <a class="button external" href="https://github.com/SJTU-DENG-Lab/DraftForcing">GitHub</a>
+              <a class="button" href="#checkpoints">Model weights <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <figure class="hero-film">
+            <video controls playsinline preload="metadata" poster="assets/draft-forcing-overview.jpg" aria-label="Draft Forcing bilingual project film">
+              <source src="assets/Draft-Forcing-bilingual.mp4" type="video/mp4">
+              <a href="assets/Draft-Forcing-bilingual.mp4">Open the bilingual project film</a>
+            </video>
+            <figcaption>
+              <span><strong>Project film</strong><span class="film-language">English + 中文</span></span>
+              <a class="external" href="assets/Draft-Forcing-bilingual.mp4">Open MP4</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="credits">
+          <p class="authors">
+            <span>Chenkai Xu<sup>1,*</sup></span>
+            <span>Yuji Ren<sup>1,*</sup></span>
+            <span>Zihui Liu<sup>1</sup></span>
+            <span>Yijie Jin<sup>1</sup></span>
+            <span>Yuhao Shen<sup>2</sup></span>
+            <span>Xin Wang<sup>3</sup></span>
+            <span>Yajing Chen<sup>3</sup></span>
+            <span>Keyang Luo<sup>3</sup></span>
+            <span>Shengju Qian<sup>3</sup></span>
+            <span>Litong Gong<sup>4</sup></span>
+            <span>Tiezheng Ge<sup>4</sup></span>
+            <span>Zhijie Deng<sup>1,†</sup></span>
+          </p>
+          <p class="affiliations">
+            <span><sup>1</sup> Shanghai Jiao Tong University</span><span><sup>2</sup> Zhejiang University</span><span><sup>3</sup> LIGHTSPEED</span><span><sup>4</sup> Alibaba Group</span>
+          </p>
+          <p class="author-notes">* Equal contribution <span>·</span> † Corresponding author</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="highlights" aria-label="Key results">
+      <div class="wrap metric-strip">
+        <div class="metric">
+          <strong>1.57<span>×</span></strong>
+          <span>Krea end-to-end speedup</span>
+        </div>
+        <div class="metric">
+          <strong>0.6764</strong>
+          <span>Krea SSIM vs. target only</span>
+        </div>
+        <div class="metric">
+          <strong>51.99<span>%</span></strong>
+          <span>RAVEN-H3 frames generated by the draft</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demos" aria-labelledby="demos-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="demos-title">Video comparisons</h2>
+          <p>Paired generations compare Draft Forcing with the native target and, on Krea, an off-the-shelf draft.</p>
+        </div>
+        <div class="tab-list" id="demo-tabs" aria-label="Choose a video model" hidden>
+          <button type="button" id="demo-tab-krea" aria-controls="demo-krea">Krea Realtime 14B</button>
+          <button type="button" id="demo-tab-h3" aria-controls="demo-h3">RAVEN-H3</button>
+        </div>
+        <figure class="comparison" id="demo-krea">
+          <video controls playsinline muted preload="metadata" poster="assets/14b-comparison.jpg" aria-label="Red balloon comparison, target only, training-free draft and Draft Forcing">
+            <source src="assets/14b-comparison.mp4" type="video/mp4">
+            <a href="assets/14b-comparison.mp4">Open the Krea comparison</a>
+          </video>
+          <figcaption>
+            <div>
+              <h3>Red balloon <span>· Krea Realtime 14B</span></h3>
+              <p>The panels show target only, training-free draft, and Draft Forcing from left to right.</p>
+            </div>
+            <a class="external" href="assets/14b-comparison.mp4">Open MP4</a>
+          </figcaption>
+        </figure>
+        <figure class="comparison" id="demo-h3">
+          <video controls playsinline muted preload="metadata" poster="assets/h3-comparison.jpg" aria-label="Corgi on a beach comparison, target only and Draft Forcing">
+            <source src="assets/h3-comparison.mp4" type="video/mp4">
+            <a href="assets/h3-comparison.mp4">Open the RAVEN comparison</a>
+          </video>
+          <figcaption>
+            <div>
+              <h3>Corgi on a beach <span>· RAVEN-H3</span></h3>
+              <p>Target only on the left and Draft Forcing on the right.</p>
+            </div>
+            <a class="external" href="assets/h3-comparison.mp4">Open MP4</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section results" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="results-title">Benchmark results</h2>
+          <p>SSIM, PSNR, and LPIPS measure agreement with target-only videos generated from the same prompt and initial noise.</p>
+        </div>
+        <div class="table-card">
+          <div class="table-heading">
+            <h3>Krea Realtime 14B <span>· VBench</span></h3>
+            <a class="external" href="https://arxiv.org/html/2611.30328v2#S4.T1">Paper Table 1</a>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Krea Realtime 14B VBench results">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th><th scope="col">VBench ↑</th><th scope="col">SSIM ↑</th><th scope="col">PSNR ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Draft ratio</th><th scope="col">DiT speedup ↑</th><th scope="col">E2E speedup ↑</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Target only</th><td>84.55</td><td>–</td><td>–</td><td>–</td><td>–</td><td>1.00×</td><td>1.00×</td></tr>
+                <tr><th scope="row">Training-free draft</th><td><strong>84.57</strong></td><td>0.5982</td><td>18.61</td><td>0.3268</td><td>42.86%</td><td>1.38×</td><td>1.35×</td></tr>
+                <tr><th scope="row">Draft Forcing</th><td>84.41</td><td><strong>0.6764</strong></td><td><strong>20.26</strong></td><td><strong>0.2635</strong></td><td><strong>56.77%</strong></td><td><strong>1.63×</strong></td><td><strong>1.57×</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Speedups are relative to target-only inference. The reference verifier uses a threshold of 0.25 and a cumulative RMSE budget of 1.6.</p>
+        </div>
+        <div class="table-card">
+          <div class="table-heading">
+            <h3>RAVEN-H3 <span>· MovieGenVideoBench</span></h3>
+            <a class="external" href="https://arxiv.org/html/2611.30328v2#S4.T2">Paper Table 2</a>
+          </div>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="RAVEN-H3 MovieGenVideoBench results">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th><th scope="col">Temporal ↑</th><th scope="col">Frame ↑</th><th scope="col">Text ↑</th><th scope="col">SSIM ↑</th><th scope="col">PSNR ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Draft ratio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Target only</th><td><strong>91.13</strong></td><td><strong>64.33</strong></td><td><strong>25.96</strong></td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+                <tr><th scope="row">Draft Forcing</th><td>89.74</td><td>60.41</td><td><strong>25.96</strong></td><td>0.6818</td><td>22.65</td><td>0.3355</td><td>51.99%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Both methods use the same 128 prompts under the CausVid protocol. Draft ratio is the share of output frames produced by the draft.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="method-title">How Draft Forcing works</h2>
+          <p>The target guides a small draft through its cached features. An on-policy trained verifier checks each proposed chunk before it joins the video.</p>
+        </div>
+        <div class="method-points">
+          <article>
+            <h3>Target-guided drafting</h3>
+            <p>The 1.3B draft combines cached features from multiple target layers to propose the next video chunk. For RAVEN-H3, a learned mapper projects the draft into the target’s latent space.</p>
+          </article>
+          <article>
+            <h3>On-policy verification</h3>
+            <p>The verifier learns frame-wise agreement from paired draft and target chunks. Accepted chunks update the history and cache. Rejected chunks are regenerated by the target.</p>
+          </article>
+        </div>
+        <figure class="method-figure">
+          <a href="assets/draft-forcing-method.png">
+            <img src="assets/draft-forcing-method.png" width="1549" height="867" loading="lazy" alt="Training pipeline showing the draft fusing cached target features and the verifier learning from paired chunk discrepancies.">
+          </a>
+          <figcaption>
+            <span>Target-guided draft training and on-policy verifier training.</span>
+            <a class="external" href="https://arxiv.org/html/2611.30328v2#S2.F3">Streaming inference figure</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section run" id="run" aria-labelledby="run-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="run-title">Get started</h2>
+          <p>Install the reference PyTorch environment and choose a target below. The setup scripts fetch the upstream models and the released Draft Forcing checkpoint pair.</p>
+        </div>
+        <div class="resource-links">
+          <a class="button primary external" href="https://github.com/SJTU-DENG-Lab/DraftForcing#install">Installation</a>
+          <a class="button external" href="https://github.com/SJTU-DENG-Lab/DraftForcing#training">Training commands</a>
+          <a class="button external" href="https://github.com/SJTU-DENG-Lab/DraftForcing/blob/main/docs/reproduction.md#evaluation">Evaluation guide</a>
+        </div>
+        <div class="run-grid" id="checkpoints">
+          <article class="run-card">
+            <div class="run-heading">
+              <h3>Krea Realtime 14B</h3>
+              <p>Draft and Anchor Gap verifier.</p>
+            </div>
+            <div class="snippet">
+              <button class="copy-button" type="button" data-copy="krea-command" aria-label="Copy the Krea inference commands" hidden>Copy</button>
+              <pre id="krea-command"><code>./14B/setup.sh inference
+./14B/infer.sh --gpu 0 \
+  --prompt "A red balloon drifts above a quiet cobblestone street." \
+  --output my/output/krea-14b.mp4</code></pre>
+            </div>
+            <a class="external card-link" href="https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B">Hugging Face weights</a>
+          </article>
+          <article class="run-card">
+            <div class="run-heading">
+              <h3>RAVEN-H3</h3>
+              <p>Draft with an embedded Sol mapper and verifier.</p>
+            </div>
+            <div class="snippet">
+              <button class="copy-button" type="button" data-copy="h3-command" aria-label="Copy the RAVEN inference commands" hidden>Copy</button>
+              <pre id="h3-command"><code>python -m pip install modelscope
+./H3/setup.sh inference
+./H3/infer.sh --gpu 0 \
+  --prompt "A corgi runs along a sunny beach." \
+  --output my/output/raven-h3.mp4</code></pre>
+            </div>
+            <a class="external card-link" href="https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3">Hugging Face weights</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section citation" id="citation" aria-labelledby="citation-title">
+      <div class="wrap citation-grid">
+        <div>
+          <h2 id="citation-title">Citation</h2>
+          <a class="external" href="https://arxiv.org/abs/2611.30328">arXiv:2611.30328</a>
+        </div>
+        <div class="snippet">
+          <button class="copy-button" type="button" data-copy="bibtex" aria-label="Copy BibTeX citation" hidden>Copy BibTeX</button>
+          <pre id="bibtex"><code>@misc{xu2026draftforcing,
+  title   = {Draft Forcing: Target-guided Speculative Drafting and Learned
+             Verifier for Autoregressive Video Generation},
+  author  = {Xu, Chenkai and Ren, Yuji and Liu, Zihui and Jin, Yijie and
+             Shen, Yuhao and Wang, Xin and Chen, Yajing and Luo, Keyang and
+             Qian, Shengju and Gong, Litong and Ge, Tiezheng and Deng, Zhijie},
+  year    = {2026},
+  eprint  = {2611.30328},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url     = {https://arxiv.org/abs/2611.30328}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top" aria-label="Back to the top"><img src="assets/draft-forcing-logo.svg" alt="Draft Forcing"></a>
+      <nav aria-label="Project resources">
+        <a class="external" href="https://github.com/SJTU-DENG-Lab/DraftForcing">Code</a>
+        <a class="external" href="https://github.com/SJTU-DENG-Lab/Draft-Forcing">Website source</a>
+        <a class="external" href="https://github.com/SJTU-DENG-Lab">Deng Lab</a>
+      </nav>
+    </div>
+  </footer>
+  <div class="sr-only" id="copy-status" role="status"></div>
+</body>
+</html>
